@@ -28,5 +28,9 @@
   "theme": "Toggle theme",
   "language": "Change language",
   "signOut": "Sign Out",
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "rowsPerPage": "Rows per page",
+  "prev": "Previous",
+  "next": "Next",
+  "of": "of"
 }

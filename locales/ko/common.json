@@ -28,5 +28,9 @@
   "theme": "테마 전환",
   "language": "언어 변경",
   "signOut": "로그아웃",
-  "loading": "불러오는 중…"
+  "loading": "불러오는 중…",
+  "rowsPerPage": "페이지당 행 수",
+  "prev": "이전",
+  "next": "다음",
+  "of": "중"
 }
