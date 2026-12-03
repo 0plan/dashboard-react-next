@@ -1,4 +1,4 @@
-import { Globe, LogOut } from "lucide-react";
+import { Globe, LogOut, Grid } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { hasDemoSession } from "@/lib/demo-session";
@@ -14,22 +14,36 @@ export async function TrafficShell({ children }: { children: React.ReactNode }) 
     <div className="traffic-shell">
       <header className="traffic-header">
         <nav className="traffic-width traffic-bar">
-          <Link className="traffic-brand" href="/">
-            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="6" fill="#404040" />
-              <path d="m7 22 7-9 4 3 7-9" fill="none" stroke="#fafafa" strokeWidth="3" strokeLinejoin="round" />
-            </svg>
-            <span>{t.appName}</span>
-          </Link>
-          <div className="traffic-actions">
+          <div className="flex items-center gap-2">
+            <Link className="traffic-brand flex items-center gap-2" href="/">
+              <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="6" fill="#404040" />
+                <path d="m7 22 7-9 4 3 7-9" fill="none" stroke="#fafafa" strokeWidth="3" strokeLinejoin="round" />
+              </svg>
+              <span>{t.appName}</span>
+            </Link>
+            <Button variant="ghost" size="icon" aria-label="App switcher" title="App switcher">
+              <Grid className="size-4" />
+            </Button>
+          </div>
+          <div className="flex flex-1 items-center justify-center gap-2">
+            <div className="hidden items-center gap-1 text-xs font-medium text-muted-foreground sm:flex">
+              <Link href="/" className="transition-colors hover:text-foreground">{t.home}</Link>
+              <span className="mx-1 size-3">›</span>
+              <span>{signedIn ? t.console : t.home}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
             <ThemeButton label={t.theme} />
             <form action={toggleLanguage}>
               <Button variant="ghost" size="icon" aria-label={t.language} title={t.language}><Globe /></Button>
             </form>
             {signedIn && (
-              <form action={logout}>
-                <Button variant="ghost" aria-label={t.signOut} title={t.signOut}><LogOut /><span>{t.signOut}</span></Button>
-              </form>
+              <div className="flex items-center gap-2">
+                <form action={logout}>
+                  <Button variant="ghost" aria-label={t.signOut} title={t.signOut}><LogOut /><span>{t.signOut}</span></Button>
+                </form>
+              </div>
             )}
           </div>
         </nav>
