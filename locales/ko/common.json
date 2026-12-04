@@ -13,6 +13,7 @@
   "collapse": "사이드바 접기",
   "expand": "사이드바 펼치기",
   "toggleSidebar": "사이드바 접기/펼치기",
+  "breadcrumb": "이동 경로",
   "openMenu": "메뉴 열기",
   "closeMenu": "메뉴 닫기",
   "search": "검색",

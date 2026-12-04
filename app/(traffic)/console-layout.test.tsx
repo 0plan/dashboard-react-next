@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import type { AnchorHTMLAttributes } from "react";
 
 const route = vi.hoisted(() => ({ path: "/dashboard" }));
@@ -15,6 +15,7 @@ vi.mock("next-themes", () => ({
 }));
 vi.mock("./actions", () => ({ logout: vi.fn(), toggleLanguage: vi.fn() }));
 
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ConsoleLayout } from "./console-layout";
 
 const labels: Record<string, string> = {
@@ -34,7 +35,9 @@ const labels: Record<string, string> = {
   language: "언어 변경",
   signOut: "로그아웃",
   openMenu: "메뉴 열기",
+  closeMenu: "메뉴 닫기",
   toggleSidebar: "사이드바 접기/펼치기",
+  breadcrumb: "Breadcrumb",
 };
 
 function renderAt(path: string) {
@@ -52,10 +55,10 @@ describe("console layout", () => {
   it("renders a single breadcrumb and a single desktop sidebar toggle", () => {
     const { container } = renderAt("/manage/members/list");
 
-    expect(container.querySelectorAll('nav[aria-label="breadcrumb"]')).toHaveLength(1);
+    expect(container.querySelectorAll(`nav[aria-label="${labels.breadcrumb}"]`)).toHaveLength(1);
     expect(container.querySelectorAll('[data-slot="sidebar-trigger"]')).toHaveLength(1);
 
-    const trail = container.querySelector('nav[aria-label="breadcrumb"]');
+    const trail = container.querySelector(`nav[aria-label="${labels.breadcrumb}"]`);
     expect(trail?.textContent).toContain(labels.home);
     expect(trail?.textContent).toContain(labels.members);
     expect(trail?.textContent).toContain(labels.directory);
@@ -99,5 +102,44 @@ describe("console layout", () => {
       .flatMap((el) => el.getAttribute("class")!.split(/\s+/))
       .filter((cls) => cls.includes("-[--"));
     expect(v3Shorthand).toEqual([]);
+  });
+
+  it("labels the breadcrumb nav and the brand link from translations", () => {
+    const { container } = renderAt("/dashboard");
+
+    const trail = container.querySelector("nav[aria-label]");
+    expect(trail?.getAttribute("aria-label")).toBe(labels.breadcrumb);
+
+    const brand = container.querySelector('[data-slot="sidebar-header"] a');
+    expect(brand?.getAttribute("aria-label")).toBe(labels.appName);
+  });
+
+  it("opens the sidebar group of the current page after navigating to it", () => {
+    const view = renderAt("/manage/members/list");
+    route.path = "/manage/sales/orders";
+    view.rerender(
+      <ConsoleLayout labels={labels} userEmail="demo@example.com">
+        <p>dashboard content</p>
+      </ConsoleLayout>,
+    );
+
+    const { container } = view;
+    const sidebar = container.querySelector<HTMLElement>('[data-slot="sidebar"]')!;
+    const salesGroup = within(sidebar).getByRole("button", { name: labels.sales });
+    expect(salesGroup.getAttribute("aria-expanded")).toBe("true");
+    expect(within(sidebar).getByText(labels.orders)).toBeTruthy();
+  });
+
+  it("gives the mobile drawer close button a 44px target", () => {
+    render(
+      <Sheet open>
+        <SheetContent side="left" closeLabel={labels.closeMenu}>
+          <SheetTitle>{labels.appName}</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    const close = screen.getByText(labels.closeMenu).closest("button");
+    expect(close?.className).toContain("size-11");
   });
 });

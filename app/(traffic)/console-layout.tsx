@@ -60,7 +60,8 @@ function MenuGroup({ group, path, labels, onNavigate }: NavProps & { group: (typ
   const hasActive = group.pages.some((page) => page.path === path);
   return (
     <SidebarGroup>
-      <Collapsible defaultOpen={hasActive} className="group/collapsible">
+      {/* key로 경로가 바뀔 때마다 현재 그룹이 열리도록 초기화한다 */}
+      <Collapsible key={path} defaultOpen={hasActive} className="group/collapsible">
         <SidebarMenu>
           <SidebarMenuItem>
             <CollapsibleTrigger asChild>
@@ -133,7 +134,7 @@ function Trail({ path, labels }: { path: string; labels: Record<string, string> 
   const page = managementPage(path);
   const group = menu.find((item) => item.pages.some((child) => child.path === page?.path));
   return (
-    <Breadcrumb className="hidden sm:block">
+    <Breadcrumb aria-label={labels.breadcrumb} className="hidden sm:block">
       <BreadcrumbList>
         <BreadcrumbItem>
           {page ? (
@@ -181,7 +182,7 @@ export function ConsoleLayout({
       <SidebarProvider>
         <Sidebar collapsible="icon">
           <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-0">
-            <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden font-semibold">
+            <Link href="/dashboard" aria-label={labels.appName} className="flex items-center gap-2 overflow-hidden font-semibold">
               <BrandMark />
               <span className="truncate text-base group-data-[collapsible=icon]:hidden">{labels.appName}</span>
             </Link>

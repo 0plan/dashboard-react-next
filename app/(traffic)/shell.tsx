@@ -30,7 +30,7 @@ export async function TrafficShell({ children }: { children: React.ReactNode }) 
           </div>
         </nav>
       </header>
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="flex flex-1 flex-col px-4 sm:px-6">{children}</main>
       <footer className="traffic-footer w-full px-4 sm:px-6">
         <span>{t.appName}</span>
         <div>
