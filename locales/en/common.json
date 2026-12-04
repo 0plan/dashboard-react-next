@@ -12,6 +12,7 @@
   "notices": "Notices",
   "collapse": "Collapse sidebar",
   "expand": "Expand sidebar",
+  "toggleSidebar": "Toggle sidebar",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
   "search": "Search",

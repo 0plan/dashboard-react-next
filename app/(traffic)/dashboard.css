@@ -11,12 +11,6 @@
   font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
-.traffic-width {
-  width: min(calc(100% - 32px), 1184px);
-  margin-inline: auto;
-}
-
-.traffic-main { display: flex; flex: 1; flex-direction: column; }
 .traffic-header { border-bottom: 1px solid var(--border); background: var(--card); }
 .traffic-bar, .traffic-brand, .traffic-actions, .traffic-footer, .traffic-footer > div {
   display: flex;
@@ -50,7 +44,6 @@
   border-radius: 8px;
   background: var(--card);
 }
-.traffic-main:has(.traffic-login) { padding-block: 32px; }
 .traffic-login h1, .traffic-report h1 {
   font-size: clamp(32px, 4vw, 48px);
   line-height: 1.15;
@@ -111,9 +104,6 @@
 .traffic-devices dd { font-weight: 600; }
 .traffic-devices dd span { min-width: 5ch; text-align: end; font-size: 13px; font-weight: 400; color: var(--muted-foreground); }
 
-@media (min-width: 640px) {
-  .traffic-width { width: min(calc(100% - 64px), 1184px); }
-}
 @media (min-width: 900px) {
   .traffic-charts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }

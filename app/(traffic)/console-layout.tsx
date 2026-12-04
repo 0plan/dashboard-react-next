@@ -1,152 +1,253 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Globe, LogOut, Menu, User } from "lucide-react";
 import { menu, managementPage } from "@/lib/console/menu";
 import {
-  SidebarProvider,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarHeader,
+  SidebarInset,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
-  SidebarRail,
-  SidebarTrigger,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
   SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { logout, toggleLanguage } from "./actions";
+import { BrandMark } from "./brand-mark";
+import { ThemeButton } from "./theme-button";
 
 function Icon({ name }: { name: string }) {
-  return <svg aria-hidden="true" className="console-icon"><use href={`/console-icons.svg#${name}`} /></svg>;
-}
-
-type NavProps = { path: string; labels: Record<string, string> };
-
-function MenuItem({ page, path, labels }: { page: (typeof menu)[number]['pages'][number]; path: string; labels: Record<string, string> }) {
-  const isActive = page.path === path;
   return (
-    <SidebarMenuItem key={page.key}>
-      <SidebarMenuButton asChild isActive={isActive} size="sm">
-        <Link
-          href={page.path}
-          aria-current={isActive ? "page" : undefined}
-          className="console-menu-link flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors"
-        >
-          <Icon name={page.key} />
-          <span>{labels[page.key]}</span>
-        </Link>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
+    <svg
+      aria-hidden="true"
+      className="size-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <use href={`/console-icons.svg#${name}`} />
+    </svg>
   );
 }
 
-function MenuGroup({ group, path, labels }: { group: (typeof menu)[number]; path: string; labels: Record<string, string> }) {
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  const isOpen = typeof localStorage !== "undefined" && localStorage.getItem(`console.group.${group.key}`) !== "closed";
+type NavProps = { path: string; labels: Record<string, string>; onNavigate?: () => void };
 
-  useEffect(() => {
-    if (detailsRef.current) detailsRef.current.open = isOpen;
-  }, [isOpen]);
-
-  function toggleGroup() {
-    const nextOpen = !detailsRef.current?.open;
-    try {
-      localStorage.setItem(`console.group.${group.key}`, nextOpen ? "open" : "closed");
-    } catch { /* localStorage unavailable */ }
-  }
-
+function MenuGroup({ group, path, labels, onNavigate }: NavProps & { group: (typeof menu)[number] }) {
+  const { open, setOpen } = useSidebar();
+  const hasActive = group.pages.some((page) => page.path === path);
   return (
-    <SidebarGroup key={group.key}>
-      <details ref={detailsRef} className="console-menu-group" open={isOpen} onToggle={toggleGroup}>
-        <summary className="console-menu-group-header">
-          <Icon name={group.key} />
-          <span>{labels[group.key]}</span>
-        </summary>
-        <ul className="console-menu-list">
-          {group.pages.map(page => (
-            <MenuItem key={page.key} page={page} path={path} labels={labels} />
-          ))}
-        </ul>
-      </details>
+    <SidebarGroup>
+      <Collapsible defaultOpen={hasActive} className="group/collapsible">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <CollapsibleTrigger asChild>
+              <SidebarMenuButton
+                className="h-9"
+                aria-label={labels[group.key]}
+                isActive={hasActive}
+                onClick={() => { if (!open) setOpen(true); }}
+              >
+                <Icon name={group.key} />
+                <span className="group-data-[collapsible=icon]:hidden">{labels[group.key]}</span>
+                <ChevronDown className="ml-auto size-4 shrink-0 transition-transform group-data-[collapsible=icon]:hidden group-data-[state=open]/collapsible:rotate-180" />
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                {group.pages.map((page) => {
+                  const isActive = page.path === path;
+                  return (
+                    <SidebarMenuSubItem key={page.key}>
+                      <SidebarMenuSubButton asChild isActive={isActive} className="h-9 px-3">
+                        <Link
+                          href={page.path}
+                          aria-current={isActive ? "page" : undefined}
+                          onClick={onNavigate}
+                        >
+                          <span>{labels[page.key]}</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  );
+                })}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </Collapsible>
     </SidebarGroup>
   );
 }
 
-function MenuTree({ path, labels }: NavProps) {
+function MenuTree({ path, labels, onNavigate }: NavProps) {
   return (
     <SidebarContent>
-      <div className="console-brand mb-4">
-        <Link href="/dashboard" className="console-home-link flex items-center gap-2">
-          <Icon name="home" />
-          <span>{labels.home}</span>
-        </Link>
-      </div>
+      <SidebarGroup>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={path === "/dashboard"} className="h-9">
+              <Link
+                href="/dashboard"
+                aria-current={path === "/dashboard" ? "page" : undefined}
+                onClick={onNavigate}
+              >
+                <Icon name="home" />
+                <span>{labels.home}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
       <SidebarSeparator />
-      {menu.map(group => (
-        <MenuGroup key={group.key} group={group} path={path} labels={labels} />
+      {menu.map((group) => (
+        <MenuGroup key={group.key} group={group} path={path} labels={labels} onNavigate={onNavigate} />
       ))}
     </SidebarContent>
   );
 }
 
-export function ConsoleLayout({ labels, children }: { labels: NavProps['labels']; children: ReactNode }) {
-  const path = usePathname();
-  const searchParams = useSearchParams();
-  const rail = useRef<HTMLDetailsElement>(null);
-  const drawer = useRef<HTMLElement>(null);
-  const [railOpen, setRailOpenState] = useState<boolean>(() => {
-    try { return localStorage.getItem("console.sidebar") !== "closed"; } catch { return true; }
-  });
+function Trail({ path, labels }: { path: string; labels: Record<string, string> }) {
   const page = managementPage(path);
-  const showConsole = path === "/dashboard" || Boolean(page);
-  const sidebarOpen = searchParams.get("sidebar") !== "closed";
+  const group = menu.find((item) => item.pages.some((child) => child.path === page?.path));
+  return (
+    <Breadcrumb className="hidden sm:block">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          {page ? (
+            <BreadcrumbLink asChild>
+              <Link href="/dashboard">{labels.home}</Link>
+            </BreadcrumbLink>
+          ) : (
+            <BreadcrumbPage>{labels.home}</BreadcrumbPage>
+          )}
+        </BreadcrumbItem>
+        {group && (
+          <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>{labels[group.key]}</BreadcrumbItem>
+          </>
+        )}
+        {page && (
+          <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{labels[page.key]}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </>
+        )}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
 
-  useEffect(() => {
-    try { if (rail.current) rail.current.open = railOpen; } catch { /* Native disclosure still works without storage. */ }
-  }, [railOpen]);
-
-  function setRail(open: boolean) {
-    setRailOpenState(open);
-    if (rail.current) rail.current.open = open;
-    try { localStorage.setItem("console.sidebar", open ? "open" : "closed"); } catch { /* Optional preference. */ }
-  }
-
-  if (!showConsole) return children;
-  const group = menu.find(item => item.pages.some(child => child.key === page?.key));
+export function ConsoleLayout({
+  labels,
+  userEmail,
+  children,
+}: {
+  labels: Record<string, string>;
+  userEmail: string;
+  children: ReactNode;
+}) {
+  const path = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const current = managementPage(path)?.path ?? path;
 
   return (
-    <SidebarProvider defaultOpen={sidebarOpen}>
-      <div className="console-layout">
-        <aside className="console-rail">
-          <details ref={rail} className="rail-toggle" open={railOpen}>
-            <summary onClick={event => { event.preventDefault(); setRail(!railOpen); }}>
-              <strong aria-hidden="true">{labels.console}</strong>
-              <Icon name="panel" />
-              <span className="sr-only">{railOpen ? labels.collapse : labels.expand}</span>
-            </summary>
-            <MenuTree path={page?.path ?? "/dashboard"} labels={labels} />
-          </details>
-          <SidebarRail className="hidden sm:flex" />
-        </aside>
-        <div className="console-body">
-          <div className="console-trail">
-            <button type="button" className="console-mobile-toggle" popoverTarget="console-drawer" aria-label={labels.openMenu}>
-              <Icon name="menu" />
-            </button>
-            <span>{labels.console}</span><span aria-hidden="true">/</span><strong>{group ? labels[group.key] : labels.home}</strong>
-            <SidebarTrigger className="ml-auto" />
-          </div>
-          {children}
-        </div>
-        <aside ref={drawer} id="console-drawer" popover="auto" aria-label={labels.console} className="console-drawer"
-          onClick={event => { if ((event.target as Element).closest('a')) drawer.current?.hidePopover(); }}>
-          <div className="drawer-title"><strong>{labels.console}</strong>
-            <button type="button" popoverTarget="console-drawer" popoverTargetAction="hide" aria-label={labels.closeMenu}><Icon name="close" /></button>
-          </div>
-          <MenuTree path={page?.path ?? "/dashboard"} labels={labels} />
-        </aside>
-      </div>
-    </SidebarProvider>
+    <div className="traffic-shell">
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-0">
+            <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden font-semibold">
+              <BrandMark />
+              <span className="truncate text-base group-data-[collapsible=icon]:hidden">{labels.appName}</span>
+            </Link>
+          </SidebarHeader>
+          <MenuTree path={current} labels={labels} />
+        </Sidebar>
+
+        <SidebarInset>
+          <header className="flex h-16 w-full shrink-0 items-center gap-2 border-b bg-card px-4 sm:px-6">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              onClick={() => setMobileOpen(true)}
+              aria-label={labels.openMenu}
+            >
+              <Menu className="size-5" />
+            </Button>
+            <SidebarTrigger label={labels.toggleSidebar} className="hidden h-9 w-9 md:inline-flex" />
+            <Trail path={current} labels={labels} />
+            <div className="ml-auto flex items-center gap-1">
+              <ThemeButton label={labels.theme} />
+              <form action={toggleLanguage}>
+                <Button variant="ghost" size="icon" aria-label={labels.language} title={labels.language}>
+                  <Globe className="size-4" />
+                </Button>
+              </form>
+              <span className="hidden items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm text-muted-foreground sm:flex">
+                <User className="size-4" aria-hidden="true" />
+                {userEmail}
+              </span>
+              <form action={logout}>
+                <Button variant="ghost" size="icon" aria-label={labels.signOut} title={labels.signOut}>
+                  <LogOut className="size-4" />
+                </Button>
+              </form>
+            </div>
+          </header>
+
+          <div className="console-body">{children}</div>
+
+          <footer className="traffic-footer px-4 sm:px-6">
+            <span>{labels.appName}</span>
+            <div>
+              <a href="https://github.com/0plan/dashboard-react-next" target="_blank" rel="noreferrer">GitHub</a>
+            </div>
+          </footer>
+        </SidebarInset>
+
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent
+            side="left"
+            closeLabel={labels.closeMenu}
+            aria-describedby={undefined}
+            className="flex w-72 flex-col gap-0 border-r border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
+          >
+            <SheetTitle className="flex h-16 items-center gap-2 border-b border-sidebar-border px-4 text-base font-semibold">
+              <BrandMark />
+              <span className="truncate">{labels.appName}</span>
+            </SheetTitle>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <MenuTree path={current} labels={labels} onNavigate={() => setMobileOpen(false)} />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </SidebarProvider>
+    </div>
   );
 }
