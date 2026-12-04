@@ -12,6 +12,8 @@
   "notices": "Notices",
   "collapse": "Collapse sidebar",
   "expand": "Expand sidebar",
+  "toggleSidebar": "Toggle sidebar",
+  "breadcrumb": "Breadcrumb",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
   "search": "Search",
@@ -28,5 +30,9 @@
   "theme": "Toggle theme",
   "language": "Change language",
   "signOut": "Sign Out",
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "rowsPerPage": "Rows per page",
+  "prev": "Previous",
+  "next": "Next",
+  "of": "of"
 }

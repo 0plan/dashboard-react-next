@@ -12,6 +12,8 @@
   "notices": "공지 관리",
   "collapse": "사이드바 접기",
   "expand": "사이드바 펼치기",
+  "toggleSidebar": "사이드바 접기/펼치기",
+  "breadcrumb": "이동 경로",
   "openMenu": "메뉴 열기",
   "closeMenu": "메뉴 닫기",
   "search": "검색",
@@ -28,5 +30,9 @@
   "theme": "테마 전환",
   "language": "언어 변경",
   "signOut": "로그아웃",
-  "loading": "불러오는 중…"
+  "loading": "불러오는 중…",
+  "rowsPerPage": "페이지당 행 수",
+  "prev": "이전",
+  "next": "다음",
+  "of": "중"
 }
