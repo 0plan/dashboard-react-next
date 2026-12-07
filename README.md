@@ -4,11 +4,11 @@
 
 ## 로컬 실행
 
-검증 환경: **Node.js 22.23.1**, **pnpm 10.34.9**. Next.js 16.4.6 App Router, React/React DOM 19.3.1, TypeScript 5.8.3, Tailwind CSS 4.3.5, shadcn/ui를 사용합니다.
+검증 환경: **Node.js 26.13.1**, **bun 1.4.0**. Next.js 16.4.6 App Router, React/React DOM 19.3.1, TypeScript 5.8.3, Tailwind CSS 4.3.5, shadcn/ui를 사용합니다.
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm dev --hostname 127.0.0.1 --port 3000
+bun install --frozen-lockfile
+bun run dev --hostname 127.0.0.1 --port 3000
 ```
 
 [http://localhost:3000](http://localhost:3000)을 엽니다. 데모 이메일은 `demo@example.com`, 비밀번호는 `traffic-demo`이며 폼에 미리 입력되어 있습니다.
@@ -16,11 +16,11 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 **프로덕션 실행:** 개발 서버를 종료한 뒤 같은 저장소에서 다음을 실행합니다.
 
 ```bash
-pnpm build
-pnpm start --hostname 127.0.0.1 --port 3000
+bun run build
+bun run start --hostname 127.0.0.1 --port 3000
 ```
 
-기본 빌드 산출물은 `.next/`입니다. `next start`에는 `.next/`의 운영 빌드(`BUILD_ID`, `server/`, `static/` 포함), `public/`, `next.config.mjs`, `package.json`, 설치된 운영 의존성이 필요합니다. 이미 빌드된 파일과 `pnpm-lock.yaml`을 받은 경우 `pnpm install --prod --frozen-lockfile` 후 위의 `pnpm start` 명령만 실행하면 됩니다. 정적 파일 서버만으로는 로그인과 요청별 SSR이 동작하지 않습니다. 브라우저가 localhost 밖의 운영 서버에 접속할 때는 HTTPS를 사용합니다.
+기본 빌드 산출물은 `.next/`입니다. `next start`에는 `.next/`의 운영 빌드(`BUILD_ID`, `server/`, `static/` 포함), `public/`, `next.config.mjs`, `package.json`, 설치된 운영 의존성이 필요합니다. 이미 빌드된 파일과 `bun.lock`을 받은 경우 `bun install --production --frozen-lockfile` 후 위의 `bun run start` 명령만 실행하면 됩니다. 정적 파일 서버만으로는 로그인과 요청별 SSR이 동작하지 않습니다. 브라우저가 localhost 밖의 운영 서버에 접속할 때는 HTTPS를 사용합니다.
 
 ## 인증·언어·테마
 
@@ -56,20 +56,20 @@ pnpm start --hostname 127.0.0.1 --port 3000
 1. 예를 들어 `/billing`를 추가한다면 양쪽 언어 폴더에 `billing.json`을 만들고 각각 `{"title":"설정"}`, `{"title":"Settings"}`처럼 같은 키를 넣습니다. `{{count}}` 같은 치환자도 양쪽에서 일치해야 합니다.
 2. [`lib/i18n.ts`](./lib/i18n.ts)의 `Messages`에 `billing: typeof import("@/locales/ko/billing.json");`을 추가합니다.
 3. `app/(traffic)/billing/page.tsx`를 서버 컴포넌트로 만들고 `const t = await getMessages("billing")`로 문구를 읽습니다. `generateMetadata()`에서 `{ title: t.title }`을 반환하면 루트 레이아웃이 앱명을 붙입니다. 보호할 페이지는 대시보드처럼 `await hasDemoSession()`을 먼저 확인합니다.
-4. `pnpm check:i18n`으로 언어별 파일·키·치환자와 빈 번역을 검사합니다. 빌드에서도 같은 검사가 실행됩니다.
+4. `bun run check:i18n`으로 언어별 파일·키·치환자와 빈 번역을 검사합니다. 빌드에서도 같은 검사가 실행됩니다.
 
 ## 검증과 의존성 감사
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm check:i18n
-pnpm build
-npm_config_registry=https://registry.npmjs.org pnpm audit
-npm_config_registry=https://registry.npmjs.org pnpm audit --prod
+bun run lint
+bun run typecheck
+bun run check:i18n
+bun run build
+bun audit
+bun audit --prod
 ```
 
-`pnpm start`로 서버를 띄운 상태에서 다른 터미널에서 `PORT=3000 pnpm check:traffic`을 실행합니다. 실제 HTTP 응답으로 인증 리다이렉트, 로그인 실패·성공, 지표와 SVG, 한국어·영어 404, 앱명, 로그아웃 후 기존 쿠키 거부를 확인합니다.
+`bun run start`로 서버를 띄운 상태에서 다른 터미널에서 `PORT=3000 bun run check:traffic`을 실행합니다. 실제 HTTP 응답으로 인증 리다이렉트, 로그인 실패·성공, 지표와 SVG, 한국어·영어 404, 앱명, 로그아웃 후 기존 쿠키 거부를 확인합니다.
 
 린트는 [Next.js가 지원하는 ESLint 10](https://nextjs.org/docs/app/api-reference/config/eslint)과 `core-web-vitals` 규칙을 사용합니다. Next 설정에 포함된 `eslint-plugin-react`, `eslint-plugin-import`, `eslint-plugin-jsx-a11y`는 아직 ESLint 9까지만 peer로 선언해 의존성을 다시 해석할 때 경고가 날 수 있습니다.
 
