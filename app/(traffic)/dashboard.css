@@ -17,9 +17,15 @@
   align-items: center;
 }
 .traffic-bar { min-height: 64px; justify-content: space-between; gap: 8px; }
-.traffic-brand { min-width: 0; min-height: 44px; gap: 10px; font-weight: 750; font-size: 18px; line-height: 1.25; }
+.traffic-brand { min-height: 44px; gap: 10px; font-weight: 750; font-size: 18px; }
 .traffic-brand svg { flex: none; }
-.traffic-brand span { word-break: keep-all; }
+.traffic-brand span {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
 .traffic-actions { flex: none; gap: 2px; }
 .traffic-actions button { min-width: 44px; height: 44px; }
 .traffic-footer {
@@ -108,8 +114,8 @@
   .traffic-charts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 @media (max-width: 639px) {
-  .traffic-brand { gap: 6px; font-size: 16px; }
-  .traffic-actions button span { display: none; }
+  .traffic-brand { font-size: 16px; line-height: 1.25; word-break: keep-all; }
+  .traffic-brand span, .traffic-actions button span { display: none; }
   .traffic-actions button { padding-inline: 0; }
   .traffic-login, .traffic-panel { padding: 20px; }
   .traffic-intro { flex-direction: column; align-items: flex-start; }

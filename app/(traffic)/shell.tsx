@@ -1,7 +1,7 @@
 import { Globe } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { demoAccount, hasDemoSession } from "@/lib/demo-session";
+import { hasDemoSession } from "@/lib/demo-session";
 import { getMessages } from "@/lib/i18n";
 import { toggleLanguage } from "./actions";
 import { BrandMark } from "./brand-mark";
@@ -12,7 +12,7 @@ import "./traffic.css";
 export async function TrafficShell({ children }: { children: React.ReactNode }) {
   const [t, signedIn] = await Promise.all([getMessages("common"), hasDemoSession()]);
   if (signedIn) {
-    return <ConsoleLayout labels={t} userEmail={demoAccount.email}>{children}</ConsoleLayout>;
+    return <ConsoleLayout labels={t}>{children}</ConsoleLayout>;
   }
   return (
     <div className="traffic-shell">
@@ -21,6 +21,7 @@ export async function TrafficShell({ children }: { children: React.ReactNode }) 
           <Link className="traffic-brand flex items-center gap-2" href="/">
             <BrandMark />
             <span>{t.appName}</span>
+            <span>{t.workspace}</span>
           </Link>
           <div className="traffic-actions flex items-center gap-1">
             <ThemeButton label={t.theme} />

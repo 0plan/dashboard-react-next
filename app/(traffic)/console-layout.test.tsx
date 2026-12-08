@@ -38,12 +38,13 @@ const labels: Record<string, string> = {
   closeMenu: "메뉴 닫기",
   toggleSidebar: "사이드바 접기/펼치기",
   breadcrumb: "Breadcrumb",
+  admin: "관리자",
 };
 
 function renderAt(path: string) {
   route.path = path;
   return render(
-    <ConsoleLayout labels={labels} userEmail="demo@example.com">
+    <ConsoleLayout labels={labels}>
       <p>dashboard content</p>
     </ConsoleLayout>,
   );
@@ -59,9 +60,12 @@ describe("console layout", () => {
     expect(container.querySelectorAll('[data-slot="sidebar-trigger"]')).toHaveLength(1);
 
     const trail = container.querySelector(`nav[aria-label="${labels.breadcrumb}"]`);
-    expect(trail?.textContent).toContain(labels.home);
+    expect(trail?.textContent).toContain(labels.console);
     expect(trail?.textContent).toContain(labels.members);
     expect(trail?.textContent).toContain(labels.directory);
+    // Only the leaf is the current page; the group is a plain trail item.
+    const current = trail?.querySelectorAll('[aria-current="page"]') ?? [];
+    expect([...current].map((el) => el.textContent)).toEqual([labels.directory]);
   });
 
   it("labels navigation from translations instead of dictionary keys", () => {
@@ -91,7 +95,22 @@ describe("console layout", () => {
     expect(screen.getByRole("button", { name: labels.theme })).toBeTruthy();
     expect(screen.getByRole("button", { name: labels.language })).toBeTruthy();
     expect(screen.getByRole("button", { name: labels.signOut })).toBeTruthy();
-    expect(screen.getByText("demo@example.com")).toBeTruthy();
+    expect(screen.getByText(labels.admin)).toBeTruthy();
+  });
+
+  // vrtn is the reference shell: console breadcrumb, "관리 콘솔" group label, every group open, no footer.
+  it("matches the vrtn console shell", () => {
+    const { container } = renderAt("/dashboard");
+    const sidebar = container.querySelector<HTMLElement>('[data-slot="sidebar"]')!;
+
+    const trail = container.querySelector(`nav[aria-label="${labels.breadcrumb}"]`);
+    expect(trail?.textContent).toBe(`${labels.console}${labels.home}`);
+    expect(sidebar.querySelector('[data-slot="sidebar-group-label"]')?.textContent).toBe(labels.console);
+    for (const group of [labels.members, labels.sales, labels.site]) {
+      expect(within(sidebar).getByRole("button", { name: group }).getAttribute("aria-expanded")).toBe("true");
+    }
+    expect(container.querySelector("footer")).toBeNull();
+    expect(container.querySelector("header.console-header")).not.toBeNull();
   });
 
   // Tailwind v4 drops v3's `w-[--var]` shorthand, collapsing the sidebar gap to 0 so it covers the page.
@@ -118,7 +137,7 @@ describe("console layout", () => {
     const view = renderAt("/manage/members/list");
     route.path = "/manage/sales/orders";
     view.rerender(
-      <ConsoleLayout labels={labels} userEmail="demo@example.com">
+      <ConsoleLayout labels={labels}>
         <p>dashboard content</p>
       </ConsoleLayout>,
     );

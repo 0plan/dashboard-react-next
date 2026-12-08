@@ -34,5 +34,7 @@
   "rowsPerPage": "Rows per page",
   "prev": "Previous",
   "next": "Next",
-  "of": "of"
+  "of": "of",
+  "admin": "Administrator",
+  "workspace": "Admin workspace"
 }

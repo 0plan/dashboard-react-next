@@ -34,5 +34,7 @@
   "rowsPerPage": "페이지당 행 수",
   "prev": "이전",
   "next": "다음",
-  "of": "중"
+  "of": "중",
+  "admin": "관리자",
+  "workspace": "관리 워크스페이스"
 }

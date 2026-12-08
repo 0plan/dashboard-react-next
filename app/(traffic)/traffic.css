@@ -1,43 +1,5 @@
 @import "./dashboard.css";
 
-.traffic-shell {
-  --background: #f7f7f7;
-  --foreground: #242424;
-  --card: #fff;
-  --card-foreground: var(--foreground);
-  --primary: #404040;
-  --primary-foreground: #fafafa;
-  --muted: #ededed;
-  --muted-foreground: #555;
-  --secondary: #e7e7e7;
-  --secondary-foreground: #383838;
-  --accent: #dedede;
-  --accent-foreground: #242424;
-  --destructive: #292929;
-  --destructive-foreground: #fff;
-  --border: #d6d6d6;
-  --input: #777;
-  --ring: var(--primary);
-}
-
-.dark .traffic-shell {
-  --background: #191919;
-  --foreground: #e8e8e8;
-  --card: #242424;
-  --primary: #ccc;
-  --primary-foreground: #222;
-  --muted: #303030;
-  --muted-foreground: #b5b5b5;
-  --secondary: #353535;
-  --secondary-foreground: #ddd;
-  --accent: #404040;
-  --accent-foreground: #ededed;
-  --destructive: #e2e2e2;
-  --destructive-foreground: #191919;
-  --border: #494949;
-  --input: #858585;
-}
-
 .traffic-actions svg { width: 16px; height: 16px; }
 .traffic-actions button { gap: 8px; }
 .traffic-trend { padding: 12px 12px 26px 42px; container-type: inline-size; }
